@@ -1,17 +1,18 @@
 {
-	"geode": "{{ geode }}",
+	"geode": "5.6.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"id": "{{ id }}",
-	"name": "{{ name }}",
-	"version": "{{ version }}",
-	"developer": "{{ developer }}",
-	"description": "{{ description }}",
+	"id": "kalhboy.odio-el-chocolate",
+	"name": "Odio el chocolate",
+	"version": "v1.0.0",
+	"developer": "kalhboy",
+	"description": "Convierte Geometry Dash en Odio el chocolate con 23 niveles nuevos.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
 	}
 }
+
