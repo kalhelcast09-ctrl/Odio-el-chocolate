@@ -1,117 +1,103 @@
-{%- if comments -%}
-/**
- * Include the Geode headers.
- */
-{% endif -%}
 #include <Geode/Geode.hpp>
-{% if comments %}
-/**
- * Brings cocos2d and all Geode namespaces to the current scope.
- */
-{%- endif %}
-using namespace geode::prelude;
-{% if comments %}
-/**
- * `$modify` lets you extend and modify GD's classes.
- * To hook a function in Geode, simply $modify the class
- * and write a new function definition with the signature of
- * the function you want to hook.
- *
- * Here we use the overloaded `$modify` macro to set our own class name,
- * so that we can use it for button callbacks.
- *
- * Notice the header being included, you *must* include the header for
- * the class you are modifying, or you will get a compile error.
- *
- * Another way you could do this is like this:
- *
- * struct MyMenuLayer : Modify<MyMenuLayer, MenuLayer> {};
- */
-{%- endif %}
 #include <Geode/modify/MenuLayer.hpp>
+#include <Geode/modify/PlayLayer.hpp>
+
+using namespace geode::prelude;
+
 class $modify(MyMenuLayer, MenuLayer) {
-{%- if comments %}
-	/**
-	 * Typically classes in GD are initialized using the `init` function, (though not always!),
-	 * so here we use it to add our own button to the bottom menu.
-	 *
-	 * Note that for all hooks, your signature has to *match exactly*,
-	 * `void init()` would not place a hook!
-	*/
-{%- endif %}
 	bool init() {
-{%- if comments %}
-		/**
-		 * We call the original init function so that the
-		 * original class is properly initialized.
-		 */
-{%- endif %}
 		if (!MenuLayer::init()) {
 			return false;
 		}
-{% if comments %}
-		/**
-		 * You can use methods from the `geode::log` namespace to log messages to the console,
-		 * being useful for debugging and such. See this page for more info about logging:
-		 * https://docs.geode-sdk.org/tutorials/logging
-		*/
-{%- endif %}
-		log::debug("Hello from my MenuLayer::init hook! This layer has {} children.", this->getChildrenCount());
-{% if comments %}
-		/**
-		 * See this page for more info about buttons
-		 * https://docs.geode-sdk.org/tutorials/buttons
-		*/
-{%- endif %}
-		auto myButton = CCMenuItemSpriteExtra::create(
+
+		auto menu = this->getChildByID("bottom-menu");
+
+		// 1. Boton del NPC Gatita Rosa
+		auto npcBtn = CCMenuItemSpriteExtra::create(
 			CCSprite::createWithSpriteFrameName("GJ_likeBtn_001.png"),
 			this,
-{%- if comments %}
-			/**
-			 * Here we use the name we set earlier for our modify class.
-			*/
-{%- endif %}
-			menu_selector(MyMenuLayer::onMyButton)
+			menu_selector(MyMenuLayer::onNpcButton)
 		);
-{% if comments %}
-		/**
-		 * Here we access the `bottom-menu` node by its ID, and add our button to it.
-		 * Node IDs are a Geode feature, see this page for more info about it:
-		 * https://docs.geode-sdk.org/tutorials/nodetree
-		*/
-{%- endif %}
-		auto menu = this->getChildByID("bottom-menu");
-		menu->addChild(myButton);
-{% if comments %}
-		/**
-		 * The `_spr` string literal operator just prefixes the string with
-		 * your mod id followed by a slash. This is good practice for setting your own node ids.
-		*/
-{%- endif %}
-		myButton->setID("my-button"_spr);
-{% if comments %}
-		/**
-		 * We update the layout of the menu to ensure that our button is properly placed.
-		 * This is yet another Geode feature, see this page for more info about it:
-		 * https://docs.geode-sdk.org/tutorials/layouts
-		*/
-{%- endif %}
+		npcBtn->setID("npc-button"_spr);
+		menu->addChild(npcBtn);
+
+		// 2. Boton para cambiar idioma (Espanol / Ingles)
+		auto langSprite = ButtonSprite::create("ES/EN", "goldFont.fnt", "GJ_button_04.png", 0.6f);
+		auto langBtn = CCMenuItemSpriteExtra::create(
+			langSprite,
+			this,
+			menu_selector(MyMenuLayer::onToggleLanguage)
+		);
+		langBtn->setID("lang-button"_spr);
+		menu->addChild(langBtn);
+
+		// 3. Boton de Bossfight / The Tower & The Galaxy
+		auto bossSprite = ButtonSprite::create("BOSS", "goldFont.fnt", "GJ_button_06.png", 0.6f);
+		auto bossBtn = CCMenuItemSpriteExtra::create(
+			bossSprite,
+			this,
+			menu_selector(MyMenuLayer::onBossInfo)
+		);
+		bossBtn->setID("boss-button"_spr);
+		menu->addChild(bossBtn);
+
 		menu->updateLayout();
-{% if comments %}
-		/**
-		 * We return `true` to indicate that the class was properly initialized.
-		 */
-{%- endif %}
 		return true;
 	}
-{% if comments %}
-	/**
-	 * This is the callback function for the button we created earlier.
-	 * The signature for button callbacks must always be the same,
-	 * return type `void` and taking a `CCObject*`.
-	*/
-{%- endif %}
-	void onMyButton(CCObject*) {
-		FLAlertLayer::create("Geode", "Hello from my custom mod!", "OK")->show();
+
+	void onToggleLanguage(CCObject*) {
+		bool isEnglish = Mod::get()->getSavedValue<bool>("is_english", false);
+		isEnglish = !isEnglish;
+		Mod::get()->setSavedValue("is_english", isEnglish);
+
+		if (isEnglish) {
+			FLAlertLayer::create(
+				"Language Changed",
+				"Language set to <cy>English</c>!",
+				"OK"
+			)->show();
+		} else {
+			FLAlertLayer::create(
+				"Idioma Cambiado",
+				"Idioma cambiado a <cy>Espanol</c>!",
+				"OK"
+			)->show();
+		}
+	}
+
+	void onNpcButton(CCObject*) {
+		bool isEnglish = Mod::get()->getSavedValue<bool>("is_english", false);
+
+		if (isEnglish) {
+			FLAlertLayer::create(
+				"Pink Cat NPC",
+				"\"I hate chocolate and if one of my friends likes it they are childish ridiculous.\"\n\n<cy>Mod by kalhboy</c> | <cg>The Tower (20) & The Galaxy (50)</c>",
+				"OK"
+			)->show();
+		} else {
+			FLAlertLayer::create(
+				"NPC Gatita Rosa",
+				"\"Odio el chocolate y si uno de mis amigos les gusta son unos ridiculos infantiles.\"\n\n<cy>Mod creado por kalhboy</c> | <cg>The Tower (20) & The Galaxy (50)</c>",
+				"OK"
+			)->show();
+		}
+	}
+
+	void onBossInfo(CCObject*) {
+		bool isEnglish = Mod::get()->getSavedValue<bool>("is_english", false);
+
+		if (isEnglish) {
+			FLAlertLayer::create(
+				"BOSSFIGHT: Pink Cat",
+				"Prepare to fight the Pink Cat Boss!\n\n<cr>23 Main Levels (4 Demons)</c>\n<co>The Tower: 20 Platformer (5 Demons)</c>\n<cp>The Galaxy: 50 Adventure (8 Demons)</c>",
+				"FIGHT!"
+			)->show();
+		} else {
+			FLAlertLayer::create(
+				"BOSSFIGHT: Gatita Rosa",
+				"Preparate para pelear contra la Gatita Rosa!\n\n<cr>23 Niveles Principales (4 Demons)</c>\n<co>The Tower: 20 Plataforma (5 Demons)</c>\n<cp>The Galaxy: 50 Adventure (8 Demons)</c>",
+				"A PELEAR!"
+			)->show();
+		}
 	}
 };
