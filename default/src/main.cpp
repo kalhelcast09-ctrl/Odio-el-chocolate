@@ -112,6 +112,6 @@ class $modify(ModMenu, MenuLayer) {
         int cur = Mod::get()->getSavedValue<int>("lvl_154", 0);
         auto lvl = makeLevel(cur);
         Mod::get()->setSavedValue<int>("lvl_154", (cur + 1) % 154);
-        CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.3f, PlayLayer::scene(lvl, false, false)));
+        CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.3f, PlayLayer::scene(lvl, false)));
     }
 };
