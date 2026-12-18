@@ -10,9 +10,19 @@
 	"name": "Odio el chocolate",
 	"version": "v1.0.0",
 	"developer": "kalhboy",
-	"description": "Convierte Geometry Dash en Odio el chocolate con 23 niveles nuevos.",
+	"description": "154 niveles, Modo Adventure con Planetas, La Fortaleza del Cacao, 9 Gamemodes y el NPC anti-chocolate!",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
+	},
+	"settings": {
+		"idioma": {
+			"name": "Idioma / Language",
+			"description": "Elige el idioma del mod / Choose mod language",
+			"type": "string",
+			"default": "es",
+			"one-of": ["es", "en"]
+		}
 	}
 }
+
 
