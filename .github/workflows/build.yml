@@ -10,7 +10,8 @@ jobs:
     uses: geode-sdk/build-geode-mod/.github/workflows/build.yml@main
     with:
       root: default
-      platforms: [ android64 ]
+      platforms: android64
+
 
 
 
