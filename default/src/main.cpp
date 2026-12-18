@@ -8,57 +8,28 @@
 
 using namespace geode::prelude;
 
-struct ModLevel {
-    const char* nameEs;
-    const char* nameEn;
-    int stars;
-    int diff; // 1=Easy, 2=Normal, 3=Hard, 4=Harder, 5=Insane, 6=Demon
-    int demonDiff; // 3=Easy, 4=Medium, 0=Hard, 5=Insane, 6=Extreme
-    int songID;
-    int customGamemode; // 1..9=New Gamemodes
-};
-
 static int g_activeCustomMode = 0;
 
-static const std::vector<ModLevel> CLASSIC_LEVELS = {
-    {"Cacao Cero", "Zero Cacao", 2, 1, 0, 0, 1},
-    {"Alergia Dulce", "Sweet Allergy", 2, 1, 0, 1, 2},
-    {"Fresa Suprema", "Supreme Strawberry", 3, 2, 0, 2, 3},
-    {"Cero Azucar", "Zero Sugar", 3, 2, 0, 3, 4},
-    {"Rechazo Total", "Total Rejection", 4, 3, 0, 4, 5},
-    {"Vainilla Pura", "Pure Vanilla", 4, 3, 0, 5, 6},
-    {"Sabor Prohibido", "Forbidden Flavor", 5, 3, 0, 6, 7},
-    {"Rant Inicial", "Initial Rant", 6, 4, 0, 7, 8},
-    {"Sin Calorias", "No Calories", 6, 4, 0, 8, 9},
-    {"Menta Acida", "Sour Mint", 7, 4, 0, 9, 1},
-    {"El Gato de Fresa", "The Strawberry Cat", 8, 5, 0, 10, 4},
-    {"Ridiculos Infantiles", "Childish Ridiculous", 10, 6, 3, 11, 8},
-    {"Ya Soy Grande", "I'm Grown Up Now", 5, 3, 0, 12, 2},
-    {"Basta de Dulces", "Enough Sweets", 6, 4, 0, 13, 6},
-    {"Limon Explosivo", "Explosive Lemon", 7, 4, 0, 14, 7},
-    {"Fabrica Destruida", "Destroyed Factory", 8, 5, 0, 15, 9},
-    {"Cosas de Chicas Grandes", "Grown Girl Stuff", 8, 5, 0, 16, 3},
-    {"Tornado de Frutas", "Fruit Tornado", 9, 5, 0, 17, 5},
-    {"Amargura Pura", "Pure Bitterness", 10, 6, 4, 18, 4},
-    {"Caramelo Quemado", "Burnt Caramel", 7, 4, 0, 19, 1},
-    {"Alerta de Cacao", "Cacao Alert", 8, 5, 0, 20, 9},
-    {"Escudo Anti-Dulce", "Anti-Sweet Shield", 8, 5, 0, 21, 7},
-    {"Me Tienen Cansada", "I'm Tired of You All", 9, 5, 0, 22, 8},
-    {"Parecen Bebes", "You Act Like Babies", 10, 6, 4, 23, 2},
-    {"Turbo Fresa", "Turbo Strawberry", 8, 5, 0, 0, 1},
-    {"Galleta Rota", "Broken Cookie", 9, 5, 0, 1, 5},
-    {"Nube Acida", "Sour Cloud", 9, 5, 0, 2, 7},
-    {"Furia Rosada", "Pink Fury", 9, 5, 0, 3, 4},
-    {"Colapso de Azucar", "Sugar Collapse", 10, 6, 0, 4, 9},
-    {"Invasion Frutal", "Fruit Invasion", 9, 5, 0, 5, 6},
-    {"Zona Libre de Cacao", "Cacao-Free Zone", 9, 5, 0, 6, 3},
-    {"El Juicio de Mely", "Mely's Judgment", 10, 6, 5, 7, 8},
-    {"Sinfonia Amarga", "Bitter Symphony", 9, 5, 0, 8, 5},
-    {"Odio el Chocolate", "I Hate Chocolate", 10, 6, 6, 9, 4}
-};
-
-std::string getGalaxyName(int idx, bool isEn) {
-    static const char* es[] = {
+std::string getLevelTitle(int globalIdx, bool isEn) {
+    static const char* classicEs[] = {
+        "Cacao Cero", "Alergia Dulce", "Fresa Suprema", "Cero Azucar", "Rechazo Total",
+        "Vainilla Pura", "Sabor Prohibido", "Rant Inicial", "Sin Calorias", "Menta Acida",
+        "El Gato de Fresa", "Ridiculos Infantiles", "Ya Soy Grande", "Basta de Dulces", "Limon Explosivo",
+        "Fabrica Destruida", "Cosas de Chicas Grandes", "Tornado de Frutas", "Amargura Pura", "Caramelo Quemado",
+        "Alerta de Cacao", "Escudo Anti-Dulce", "Me Tienen Cansada", "Parecen Bebes", "Turbo Fresa",
+        "Galleta Rota", "Nube Acida", "Furia Rosada", "Colapso de Azucar", "Invasion Frutal",
+        "Zona Libre de Cacao", "El Juicio de Mely", "Sinfonia Amarga", "Odio el Chocolate"
+    };
+    static const char* classicEn[] = {
+        "Zero Cacao", "Sweet Allergy", "Supreme Strawberry", "Zero Sugar", "Total Rejection",
+        "Pure Vanilla", "Forbidden Flavor", "Initial Rant", "No Calories", "Sour Mint",
+        "The Strawberry Cat", "Childish Ridiculous", "I'm Grown Up Now", "Enough Sweets", "Explosive Lemon",
+        "Destroyed Factory", "Grown Girl Stuff", "Fruit Tornado", "Pure Bitterness", "Burnt Caramel",
+        "Cacao Alert", "Anti-Sweet Shield", "I'm Tired of You All", "You Act Like Babies", "Turbo Strawberry",
+        "Broken Cookie", "Sour Cloud", "Pink Fury", "Sugar Collapse", "Fruit Invasion",
+        "Cacao-Free Zone", "Mely's Judgment", "Bitter Symphony", "I Hate Chocolate"
+    };
+    static const char* galaxyEs[] = {
         "Orbita de Fresa", "Asteroide Acido", "Luna de Vainilla", "Crater Sin Azucar", "Cometa Rosado",
         "Nebulosa Frutal", "Gravedad Cero Cacao", "Satelite Menta", "Anillos de Limon", "Eclipse Amargo",
         "Planeta Polvo Estelar", "Estacion Anti-Dulce", "Meteoro Crujiente", "Via Lactea Sin Leche", "Supernova de Fresa",
@@ -72,7 +43,7 @@ std::string getGalaxyName(int idx, bool isEn) {
         "Paradoja Temporal", "Estrella Enana", "Frontera Final", "Infierno Galactico", "Trono Estelar",
         "Juicio Cosmico", "Ascension Rosada", "El Fin del Cacao", "Despertar Supremo", "La Emperatriz de Fresa"
     };
-    static const char* en[] = {
+    static const char* galaxyEn[] = {
         "Strawberry Orbit", "Sour Asteroid", "Vanilla Moon", "Sugarless Crater", "Pink Comet",
         "Fruit Nebula", "Zero Cacao Gravity", "Mint Satellite", "Lemon Rings", "Bitter Eclipse",
         "Stardust Planet", "Anti-Sweet Station", "Crunchy Meteor", "Dairy-Free Milky Way", "Strawberry Supernova",
@@ -86,11 +57,7 @@ std::string getGalaxyName(int idx, bool isEn) {
         "Time Paradox", "Dwarf Star", "Final Frontier", "Galactic Inferno", "Stellar Throne",
         "Cosmic Judgment", "Pink Ascension", "The End of Cacao", "Supreme Awakening", "The Strawberry Empress"
     };
-    return isEn ? en[idx] : es[idx];
-}
-
-std::string getFortressName(int idx, bool isEn) {
-    static const char* es[] = {
+    static const char* fortEs[] = {
         "La Puerta Principal", "Patio de Entrada", "Pasillo Sospechoso", "Escaleras de Piedra", "Cocina Abandonada",
         "Sotano Frio", "Calabozo Dulce", "Puente Colgante", "Torre del Reloj", "Guardian de la Puerta",
         "Biblioteca Polvorienta", "Sala de Trofeos", "Balcon Ventoso", "Almacen de Fresas", "Tunel Secreto",
@@ -104,7 +71,7 @@ std::string getFortressName(int idx, bool isEn) {
         "Antesala del Trono", "Corredor Final", "Las Puertas del Rant", "Piso de Cristal", "El Desafio Supremo",
         "Sin Vuelta Atras", "El Aliento del Gato", "La Gran Verdad", "Confrontacion Directa", "La Reina Odia el Chocolate"
     };
-    static const char* en[] = {
+    static const char* fortEn[] = {
         "The Main Gate", "Entrance Courtyard", "Suspicious Hallway", "Stone Stairs", "Abandoned Kitchen",
         "Cold Basement", "Sweet Dungeon", "Suspension Bridge", "Clock Tower", "Gate Guardian",
         "Dusty Library", "Trophy Room", "Windy Balcony", "Strawberry Storage", "Secret Tunnel",
@@ -118,7 +85,10 @@ std::string getFortressName(int idx, bool isEn) {
         "Throne Anteroom", "Final Corridor", "The Gates of Rant", "Glass Floor", "The Supreme Challenge",
         "No Turning Back", "The Cat's Breath", "The Great Truth", "Direct Confrontation", "The Queen Hates Chocolate"
     };
-    return isEn ? en[idx] : es[idx];
+
+    if (globalIdx < 34) return isEn ? classicEn[globalIdx] : classicEs[globalIdx];
+    if (globalIdx < 94) return isEn ? galaxyEn[globalIdx - 34] : galaxyEs[globalIdx - 34];
+    return isEn ? fortEn[globalIdx - 94] : fortEs[globalIdx - 94];
 }
 
 std::string generateCourse(int seed, int diff, bool platformer) {
@@ -161,10 +131,22 @@ std::string generateCourse(int seed, int diff, bool platformer) {
     return data;
 }
 
-GJGameLevel* createCustomPlayableLevel(int modeType, int idx) {
+GJGameLevel* buildLevelByIndex(int globalIdx) {
     bool isEn = Mod::get()->getSettingValue<std::string>("idioma") == "en";
     auto level = GJGameLevel::create();
     level->m_levelType = GJLevelType::Saved;
+    level->m_levelName = getLevelTitle(globalIdx, isEn);
+    level->m_levelID = 9000 + globalIdx;
 
-    int diff = 3;
+    bool platformer = (globalIdx >= 94);
+    int localIdx = (globalIdx < 34) ? globalIdx : (globalIdx < 94 ? globalIdx - 34 : globalIdx - 94);
 
+    bool isDemon = false;
+    int demonDiff = 3;
+    if (globalIdx < 34) {
+        isDemon = (localIdx == 11 || localIdx == 18 || localIdx == 23 || localIdx == 28 || localIdx == 31 || localIdx == 33);
+        if (localIdx == 33) demonDiff = 6;
+        else if (localIdx == 31) demonDiff = 5;
+        else if (localIdx == 28) demonDiff = 0;
+        else if (localIdx >= 18) demonDiff = 4;
+    } else if (globalIdx < 94) {
