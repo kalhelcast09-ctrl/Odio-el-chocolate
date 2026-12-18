@@ -9,9 +9,6 @@ jobs:
   build:
     name: Android64
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: default
     steps:
       - uses: actions/checkout@v4
 
@@ -20,11 +17,13 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           target: Android64
+          path: default
 
       - uses: actions/upload-artifact@v4
         with:
           name: Odio-el-Chocolate-Android64
           path: ${{ steps.build.outputs.build-output }}
+
 
 
 
