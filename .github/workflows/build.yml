@@ -15,14 +15,15 @@ jobs:
       - name: Build the mod
         id: build
         uses: geode-sdk/build-geode-mod@main
+        working-directory: default
         with:
           target: Android64
-          build-config: default
 
       - uses: actions/upload-artifact@v4
         with:
           name: Odio-el-Chocolate-Android64
           path: ${{ steps.build.outputs.build-output }}
+
 
 
 
